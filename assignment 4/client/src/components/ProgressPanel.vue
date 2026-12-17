@@ -4,18 +4,43 @@ import { storeToRefs } from 'pinia';
 import { useTaskStore } from '../stores/tasks.js';
 
 const store = useTaskStore();
-const { counts } = storeToRefs(store);
+const { counts, loading, loadError } = storeToRefs(store);
 
 const RADIUS = 50;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
+// The numbers in `counts` are only meaningful once the load has succeeded.
+const isReady = computed(() => !loading.value && !loadError.value);
+
 const percent = computed(() =>
-  counts.value.all === 0 ? 0 : Math.round((counts.value.completed / counts.value.all) * 100)
+  !isReady.value || counts.value.all === 0
+    ? 0
+    : Math.round((counts.value.completed / counts.value.all) * 100)
 );
 
 const dashOffset = computed(() => CIRCUMFERENCE * (1 - percent.value / 100));
 
+const ringLabel = computed(() => {
+  if (isReady.value) {
+    return `${percent.value}% of tasks complete: ${counts.value.completed} of ${counts.value.all}`;
+  }
+  return loading.value ? 'Loading task progress' : 'Task progress unavailable while the server is offline';
+});
+
 const message = computed(() => {
+  if (loading.value) {
+    return {
+      title: 'Reading your list…',
+      text: 'Your progress will appear as soon as your tasks arrive.',
+    };
+  }
+  if (loadError.value) {
+    return {
+      title: 'Overview offline.',
+      text: 'We could not read your list, so there is no progress to show yet.',
+    };
+  }
+
   const { all, active, completed } = counts.value;
   if (all === 0) {
     return {
@@ -57,7 +82,7 @@ const pad = (value) => String(value).padStart(2, '0');
           class="ring"
           viewBox="0 0 128 128"
           role="img"
-          :aria-label="`${percent}% of tasks complete: ${counts.completed} of ${counts.all}`"
+          :aria-label="ringLabel"
         >
           <circle cx="64" cy="64" :r="RADIUS" class="ring__track" />
           <circle
@@ -71,8 +96,9 @@ const pad = (value) => String(value).padStart(2, '0');
           />
         </svg>
         <div class="ring__center" aria-hidden="true">
-          <span class="ring__number">{{ percent }}<small>%</small></span>
-          <span class="ring__label">complete</span>
+          <span v-if="isReady" class="ring__number">{{ percent }}<small>%</small></span>
+          <span v-else class="ring__number ring__number--muted">—</span>
+          <span class="ring__label">{{ isReady ? 'complete' : 'waiting' }}</span>
         </div>
       </div>
 
@@ -82,11 +108,11 @@ const pad = (value) => String(value).padStart(2, '0');
       <dl class="stat-grid">
         <div class="stat">
           <dt>Active</dt>
-          <dd>{{ pad(counts.active) }}</dd>
+          <dd>{{ isReady ? pad(counts.active) : '—' }}</dd>
         </div>
         <div class="stat">
           <dt>Completed</dt>
-          <dd>{{ pad(counts.completed) }}</dd>
+          <dd>{{ isReady ? pad(counts.completed) : '—' }}</dd>
         </div>
       </dl>
     </section>

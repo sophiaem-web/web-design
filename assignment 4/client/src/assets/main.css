@@ -1368,6 +1368,10 @@ button {
   color: rgba(247, 240, 226, 0.6);
 }
 
+.ring__number--muted {
+  color: rgba(247, 240, 226, 0.38);
+}
+
 .ring__label {
   margin-top: 5px;
   font-size: 9.5px;
