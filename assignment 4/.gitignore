@@ -22,6 +22,7 @@ server/data/
 dist/
 build/
 coverage/
+output/
 
 # Editors and OS noise
 .vscode/
