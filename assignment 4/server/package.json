@@ -1,0 +1,19 @@
+{
+  "name": "@daymark/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Express REST API and SQLite persistence for Daymark.",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}
